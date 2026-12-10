@@ -3,6 +3,7 @@
 App web para hacer el sorteo del angelito (amigo secreto) a distancia y enviarle a cada persona su resultado por WhatsApp.
 
 - **App en producción:** https://angelito-por-whatsapp.vercel.app/
+- **Código:** https://github.com/enriquedelgad16-coder/angelito-por-whatsapp (rama `main`)
 - **Hospedaje:** Vercel, proyecto `angelito-por-whatsapp`, conectado a este repositorio. Cada cambio en la rama `main` se publica solo.
 
 ## Cómo funciona
