@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angelito por WhatsApp</title>
+<meta name="claude:search" content="App para hacer el sorteo del angelito (amigo secreto, intercambio de regalos navideño) a distancia. Se anotan los participantes con su número de WhatsApp, se ponen presupuesto, fecha y reglas como parejas que no se pueden tocar, se sortea y a cada quien se le envía su resultado por WhatsApp, con un enlace sorpresa que abre un sobre con el nombre. Estilo navideño en rojo, blanco y dorado, con papelitos y un ángel.">
+<meta name="description" content="Abre tu papelito para ver a quién te tocó en el angelito.">
+<meta property="og:title" content="Tu papelito del angelito">
+<meta property="og:description" content="Abre el enlace para ver a quién te tocó. Es secreto.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#c4122f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c4122f'/%3E%3Cellipse cx='32' cy='14' rx='10' ry='3.5' fill='none' stroke='%23f2b631' stroke-width='3'/%3E%3Ccircle cx='32' cy='25' r='7' fill='%23fff'/%3E%3Cpath d='M32 30 47 56H17z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm office or family Christmas draw, clear and friendly
+   IDEA the papelitos drawn from a funda, each one sent sealed in an envelope with an angel stamp
+   PICTURE organiser: the participants as paper slips; recipient: a sealed envelope that opens to show the name
+   COLOUR white ground, cranberry red band, pine green for sending, gold for the seal and halo
+   TYPE Fredoka 600 display + Nunito Sans text
+   LAYOUT laptop: red band, then slips (left) beside details and draw (right), send list full width; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140b0d);--ink:light-dark(#1f1517,#f7eff0);--mut:light-dark(#6d5a5e,#bba8ac);--red:light-dark(#c4122f,#9e0f26);--redd:light-dark(#8f0b21,#6e0a1a);--pine:light-dark(#0e5a43,#4cbb92);--go:#0d6b4b;--gold:#f2b631;--card:light-dark(#fff6f6,#1f1316);--line:light-dark(#efdcdf,#3d282d);--paper:#fffdf8}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.paper strong{font-family:Fredoka,"Nunito Sans",system-ui,sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.05}
+.band{padding-block:clamp(22px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--red);color:#fff}
+.hd{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.hd h1{font-size:clamp(34px,5vw,52px);margin:0 0 10px;text-wrap:balance}
+.lead{margin:0;max-width:58ch;font-size:17px;color:#ffe8eb}
+.angel{width:clamp(110px,15vw,170px);height:auto;display:block}
+.grid{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,28px)}
+.wide{grid-column:1/-1}
+h2{font-size:26px;margin:0 0 12px}
+h2 small{font:700 16px "Nunito Sans",sans-serif;color:var(--red);margin-left:6px}
+h2.next{margin-top:28px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 6px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.add{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.add label{margin-top:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:10px 16px;border-radius:10px;border:0;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.pri{background:var(--red);color:#fff}
+.pri:hover:not(:disabled){background:var(--redd)}
+.wa{background:var(--go);color:#fff}
+.wa:hover{filter:brightness(1.12)}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.ghost:hover{border-color:var(--mut)}
+.link{background:none;color:var(--red);padding:0 4px;min-height:32px;text-decoration:underline}
+.big{width:100%;font-size:18px;min-height:56px;margin-top:16px}
+button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
+.hint{font-size:14px;color:var(--mut);margin:10px 0 0}
+.note{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 22%,var(--bg))}
+.err{color:var(--red);font-weight:700;margin:10px 0 0}
+.tags{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.tag{position:relative;background:var(--paper);color:#1f1517;border-radius:6px;padding:12px 44px 12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 3px 8px rgba(90,0,12,.10);border-top:4px solid #c4122f;transform:rotate(-.7deg)}
+.tag:nth-child(even){transform:rotate(.6deg)}
+.tag:nth-child(3n+2){border-top-color:#0e5a43}
+.tag:nth-child(3n){border-top-color:#f2b631}
+.tag b{display:block;overflow-wrap:anywhere}
+.tag small{display:block;color:#6d5a5e;font-size:13px}
+.x{position:absolute;top:4px;right:2px;width:40px;min-height:40px;padding:0;background:transparent;color:#8a7478;font-size:22px;font-weight:400}
+.x:hover{color:#c4122f}
+.empty{grid-column:1/-1;color:var(--mut);padding:18px;border:1.5px dashed var(--line);border-radius:10px;text-align:center}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+.rules{list-style:none;padding:0;margin:8px 0 0}
+.rules li{position:relative;padding:8px 44px 8px 0;border-bottom:1px solid var(--line)}
+.rules .x{top:0;color:var(--mut)}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin-top:8px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;font-size:15px}
+.chk input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.modes{display:grid;gap:10px}
+.mode{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:400;margin:0}
+.mode:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--bg))}
+.mode:has(input:disabled){opacity:.55;cursor:not-allowed}
+.mode input{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:var(--red)}
+.mode b{display:block;font-size:16px}
+.mode small{color:var(--mut);font-size:14px}
+.reshd{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 8px}
+.prog i{display:block;height:100%;width:0;background:var(--pine);transition:width .4s}
+.send{list-style:none;padding:0;margin:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row b{overflow-wrap:anywhere}
+.row small{display:block;color:var(--mut);font-size:13px}
+.st{font-size:14px;font-weight:700;color:var(--mut);white-space:nowrap}
+.done .st{color:var(--pine)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.spoil{list-style:none;padding:12px 14px;margin:12px 0 0;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.spoil li{padding:4px 0}
+.rv{background:var(--red);color:#fff;min-height:100svh;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hi{font-size:18px;margin:0;color:#ffe3e7}
+.rv h1{font-size:clamp(32px,6vw,48px);margin:6px 0 0;text-wrap:balance}
+.env{position:relative;width:min(360px,86vw);aspect-ratio:3/2;margin:36px auto 26px;perspective:1000px;transition:margin-top .5s}
+.env>*{position:absolute}
+.e-back{inset:0;z-index:1;background:#d8c9b6;border-radius:12px;box-shadow:0 18px 30px rgba(40,0,6,.35)}
+.e-flap{left:0;right:0;top:0;height:56%;z-index:4;background:linear-gradient(180deg,#fdf8f1,#e6dbcc);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .5s,z-index 0s .25s}
+.paper{left:6%;right:6%;top:6%;height:88%;z-index:2;background:var(--paper);color:#1f1517;border-radius:8px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .8s .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.paper span{font-size:14px;font-weight:700;color:#8f0b21}
+.paper strong{font-size:clamp(26px,7vw,36px);overflow-wrap:anywhere}
+.e-front{inset:0;z-index:3;border-radius:12px;background:linear-gradient(165deg,#f8f2ea,#e4d8c8);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
+.seal{left:50%;top:56%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:var(--gold);z-index:5;box-shadow:0 3px 0 #c58c10;padding:6px;transition:opacity .25s,transform .25s;--a1:#8f0b21;--a2:#fff;--a3:#fff3e6}
+.seal svg{width:100%;height:100%}
+.env.open{margin-top:clamp(110px,30vw,150px)}
+.env.open .e-flap{transform:rotateX(180deg);z-index:1}
+.env.open .seal{opacity:0;transform:scale(.5);pointer-events:none}
+.env.open .paper{transform:translateY(-60%)}
+.gold{background:var(--gold);color:#3b2600;min-width:min(320px,86vw)}
+.gold:hover{filter:brightness(1.07)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:min(560px,100%);margin:24px 0 0;padding:0}
+.info div{background:var(--redd);border-radius:12px;padding:12px}
+.info dt{font-size:13px;color:#ffd5dc;font-weight:700}
+.info dd{margin:2px 0 0;font-size:17px;font-weight:700}
+#rvok,#rverr{width:100%;display:flex;flex-direction:column;align-items:center}
+.secret{margin:18px auto 0;max-width:40ch;color:#ffe3e7}
+.own{color:#fff;margin-top:auto;padding-top:28px;font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hd{grid-template-columns:minmax(0,1fr) 88px}.angel{width:88px}.add{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}.rrow{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.acts{grid-column:1/-1}.acts .wa{flex:1}.tags{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:430px){.tags{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ang" viewBox="0 0 120 120"><path d="M50 58C34 40 14 40 6 54c10 2 18 10 30 20 6 4 12 4 16 0z" fill="var(--a1,#fff)" opacity=".85"/><path d="M70 58c16-18 36-18 44-4-10 2-18 10-30 20-6 4-12 4-16 0z" fill="var(--a1,#fff)" opacity=".85"/><path d="M60 46 86 108Q60 116 34 108z" fill="var(--a1,#fff)"/><path d="M60 46 86 108Q74 112 60 113z" fill="#000" opacity=".1"/><circle cx="60" cy="40" r="12" fill="var(--a3,#f6d2b8)"/><ellipse cx="60" cy="21" rx="16" ry="5" fill="none" stroke="var(--a2,#f2b631)" stroke-width="4"/></symbol></svg>
+
+<header id="hd" class="band top">
+  <div class="hd">
+    <div>
+      <h1>Angelito por WhatsApp</h1>
+      <p class="lead">Anota a todos, haz el sorteo aquí y a cada quien le llega por WhatsApp a quién le tocó. Nadie tiene que sacar papelitos en persona.</p>
+    </div>
+    <svg class="angel" viewBox="0 0 160 136" aria-hidden="true"><g fill="#f2b631"><path transform="translate(22 34)" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2z"/><path transform="translate(140 24) scale(.7)" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2z"/><path transform="translate(146 104) scale(.9)" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2z"/><path transform="translate(12 110) scale(.6)" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2z"/></g><use href="#ang" x="20" y="10" width="120" height="120"/></svg>
+  </div>
+</header>
+
+<main id="org" class="band">
+  <div class="grid">
+    <section class="panel">
+      <h2>Participantes <small id="cnt"></small></h2>
+      <form id="addf" class="add" autocomplete="off">
+        <div><label for="pn">Nombre</label><input id="pn" placeholder="Ej. María Pérez" maxlength="60" required></div>
+        <div><label for="pt">WhatsApp</label><input id="pt" type="tel" inputmode="tel" placeholder="809-000-0000"></div>
+        <button class="pri" id="addb">Agregar</button>
+      </form>
+      <p class="hint" id="sample">Estos nombres son de ejemplo: se borran solos cuando agregues la primera persona. <button class="link" id="clr" type="button">Borrar ya</button></p>
+      <p class="note" id="lock" hidden>El sorteo ya está hecho. Para cambiar la lista, haz un nuevo sorteo abajo.</p>
+      <ul id="list" class="tags"></ul>
+      <details id="rd">
+        <summary>Reglas: quién no le puede tocar a quién <span id="rc"></span></summary>
+        <p class="hint">Útil para parejas o hermanos que no quieren regalarse entre ellos.</p>
+        <div class="rrow"><select id="ra" aria-label="Persona"></select><span class="hint" style="margin:0">no le puede tocar</span><select id="rb" aria-label="A quién no le puede tocar"></select></div>
+        <div class="foot" style="margin-top:10px;align-items:center"><label class="chk" style="margin:0"><input type="checkbox" id="rboth" checked> En los dos sentidos</label><button class="ghost" type="button" id="radd">Agregar regla</button></div>
+        <ul class="rules" id="rlist"></ul>
+      </details>
+    </section>
+
+    <section class="panel">
+      <h2>Detalles</h2>
+      <label for="e-name">Nombre del angelito</label><input id="e-name" placeholder="Angelito de la oficina" maxlength="60">
+      <div class="two">
+        <div><label for="e-budget">Presupuesto</label><input id="e-budget" placeholder="RD$1,000" maxlength="30"></div>
+        <div><label for="e-date">Fecha del intercambio</label><input id="e-date" type="date"></div>
+      </div>
+      <label for="e-note">Nota para todos (opcional)</label><textarea id="e-note" placeholder="Lugar, hora, reglas del regalo..."></textarea>
+
+      <h2 class="next">Cómo enviar</h2>
+      <div class="modes">
+        <label class="mode"><input type="radio" name="mode" id="m-link" value="link"><span><b>Enlace sorpresa</b><small>Cada quien abre su enlace y ve el nombre dentro de un sobre. Tú no ves a quién le tocó.</small></span></label>
+        <label class="mode"><input type="radio" name="mode" id="m-text" value="text"><span><b>Nombre en el mensaje</b><small>El nombre va escrito en el WhatsApp. Funciona siempre, pero tú lo verás al enviarlo.</small></span></label>
+      </div>
+      <p class="hint" id="nobase" hidden>El enlace sorpresa necesita la dirección web de esta app. Ponla en Opciones avanzadas.</p>
+      <button class="pri big" id="draw" type="button">Hacer el sorteo</button>
+      <p class="err" id="err" role="alert"></p>
+      <details>
+        <summary>Opciones avanzadas</summary>
+        <label for="cc">Código de país para números de 10 dígitos</label><input id="cc" inputmode="numeric" placeholder="1">
+        <p class="hint">República Dominicana, EE. UU. y Puerto Rico usan 1.</p>
+        <label for="url">Dirección web de esta app (para los enlaces sorpresa)</label><input id="url" type="url" placeholder="https://...">
+      </details>
+    </section>
+
+    <section class="panel wide" id="res" hidden>
+      <div class="reshd"><h2>Enviar a cada quien</h2><span class="st" id="prog"></span></div>
+      <div class="prog"><i id="bar"></i></div>
+      <p class="hint" style="margin:0 0 8px">Toca "Enviar por WhatsApp": se abre el chat con el mensaje listo y solo tienes que darle a enviar.</p>
+      <ul class="send" id="send"></ul>
+      <div class="foot"><button class="ghost" type="button" id="show">Ver quién le tocó a quién</button><button class="ghost" type="button" id="redo">Nuevo sorteo</button></div>
+      <ul class="spoil" id="spoil" hidden></ul>
+    </section>
+  </div>
+</main>
+
+<main id="rev" hidden>
+  <section class="rv band">
+    <div id="rvok">
+      <p class="hi" id="rvhi">Hola</p>
+      <h1 id="rvt">Tu papelito del angelito</h1>
+      <div class="env" id="env">
+        <div class="e-back"></div>
+        <div class="e-flap"></div>
+        <div class="paper"><span>Te tocó</span><strong id="rvname"></strong></div>
+        <div class="e-front"></div>
+        <button class="seal" id="seal" type="button" aria-label="Abrir el sobre"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#ang"/></svg></button>
+      </div>
+      <button class="btn gold" id="openb" type="button">Abrir mi papelito</button>
+      <p class="secret" id="secret" hidden>Es secreto: no se lo digas a nadie hasta el día del intercambio.</p>
+      <dl class="info" id="info"></dl>
+    </div>
+    <div id="rverr" hidden>
+      <h1>Este enlace no se pudo abrir</h1>
+      <p class="secret">Puede que se haya cortado al copiarlo. Pídele al organizador que te lo envíe otra vez.</p>
+    </div>
+    <a class="own" href="#" id="own">Organiza tu propio angelito</a>
+  </section>
+</main>
+
+<script>
+{
+const APP_URL = 'https://angelito-por-whatsapp.vercel.app/';
+const KEY = 'angelito-v1', XK = 'angelito';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fmtDate = s => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); if (!m) return s || ''; return new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString('es-DO', {weekday:'long', day:'numeric', month:'long'}); };
+
+function sample() {
+  const d = new Date(); d.setDate(d.getDate() + 10);
+  const ps = [['Ana Martínez','809-555-0101'],['Luis Peña','829-555-0102'],['Carmen Rosario','809-555-0103'],['Pedro Almonte','849-555-0104'],['Yahaira Batista','809-555-0105'],['Miguel Santana','829-555-0106']].map(([name, phone]) => ({id: uid(), name, phone}));
+  return {ps, rules: [{a: ps[1].id, b: ps[2].id, both: true}], ev: {name: 'Angelito de la oficina', budget: 'RD$1,500', date: ymd(d), note: 'Traigan el regalo envuelto y con el nombre por fuera.'}, mode: 'link', cc: '1', url: '', draw: null, sample: true};
+}
+let st, armed = '', spoil = false, armT;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+function fix(s) {
+  if (!s || !Array.isArray(s.ps)) return null;
+  s.ps = s.ps.filter(p => p && p.id && p.name);
+  s.rules = Array.isArray(s.rules) ? s.rules : [];
+  s.ev = Object.assign({name: '', budget: '', date: '', note: ''}, s.ev || {});
+  s.mode = s.mode === 'text' ? 'text' : 'link';
+  if (typeof s.cc !== 'string') s.cc = '1';
+  if (typeof s.url !== 'string' || /claude\.ai/.test(s.url)) s.url = '';
+  const ids = new Set(s.ps.map(p => p.id));
+  if (s.draw && !(s.draw.map && s.ps.every(p => ids.has(s.draw.map[p.id])) && s.ps.length > 2)) s.draw = null;
+  if (s.draw && !s.draw.sent) s.draw.sent = {};
+  return s;
+}
+function load(data) {
+  const d = fix(data); if (d) return d;
+  try { const s = fix(JSON.parse(localStorage.getItem(KEY) || 'null')); if (s) return s; } catch (e) {}
+  return sample();
+}
+
+function digits(p) {
+  let d = String(p || '').replace(/\D/g, ''); if (!d) return '';
+  const cc = String(st.cc || '').replace(/\D/g, '');
+  if (d.length === 10 && cc) d = cc + d;
+  return d;
+}
+function showPhone(p) {
+  const d = digits(p); if (!d) return 'Sin número: eliges el chat al enviar';
+  if (d.length === 11 && d[0] === '1') return `+1 ${d.slice(1,4)}-${d.slice(4,7)}-${d.slice(7)}`;
+  return '+' + d;
+}
+function base() {
+  const u = (st.url || APP_URL || '').trim(); if (u) return u.split('#')[0];
+  let top = false; try { top = window.top === window.self; } catch (e) {}
+  return top && /^https?:$/.test(location.protocol) ? location.href.split('#')[0] : '';
+}
+function enc(arr) {
+  const b = new TextEncoder().encode(arr.join('\x1f')); let h = '';
+  b.forEach((x, i) => h += (x ^ XK.charCodeAt(i % XK.length)).toString(16).padStart(2, '0'));
+  return 'ang-' + h;
+}
+function dec(h) {
+  if (!/^ang-([0-9a-f]{2})+$/.test(h)) return null;
+  const hex = h.slice(4), b = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < b.length; i++) b[i] = parseInt(hex.substr(i * 2, 2), 16) ^ XK.charCodeAt(i % XK.length);
+  try { const v = new TextDecoder('utf-8', {fatal: true}).decode(b).split('\x1f'); return v.length >= 2 && v[1] ? v : null; } catch (e) { return null; }
+}
+const byId = id => st.ps.find(p => p.id === id);
+
+function msg(g, r) {
+  const ev = st.ev, L = [`🎁 ¡Hola, ${g.name}! Ya se hizo el sorteo del ${ev.name || 'angelito'}.`, ''];
+  if (st.mode === 'link' && base()) L.push('Abre este enlace para ver a quién te tocó (es secreto 🤫):', base() + '#' + enc([g.name, r.name, ev.name, ev.budget, ev.date]));
+  else L.push(`Te tocó: *${r.name}* 🤫`, 'No se lo digas a nadie.');
+  const det = [];
+  if (ev.budget) det.push(`💰 Presupuesto: ${ev.budget}`);
+  if (ev.date) det.push(`📅 Intercambio: ${fmtDate(ev.date)}`);
+  if (det.length) L.push('', ...det);
+  if (ev.note) L.push('', ev.note);
+  return L.join('\n');
+}
+
+function sortear(ps, rules) {
+  const ban = new Set();
+  rules.forEach(r => { ban.add(r.a + '>' + r.b); if (r.both) ban.add(r.b + '>' + r.a); });
+  const order = shuffle(ps.slice()), used = new Set(), map = {};
+  let steps = 0;
+  const bt = i => {
+    if (i === order.length) return true;
+    if (++steps > 200000) return false;
+    const g = order[i];
+    for (const r of shuffle(ps.slice())) {
+      if (used.has(r.id) || r.id === g.id || ban.has(g.id + '>' + r.id)) continue;
+      used.add(r.id); map[g.id] = r.id;
+      if (bt(i + 1)) return true;
+      used.delete(r.id);
+    }
+    return false;
+  };
+  return bt(0) ? map : null;
+}
+
+function render() {
+  const locked = !!st.draw;
+  $('#cnt').textContent = st.ps.length ? `${st.ps.length} ${st.ps.length === 1 ? 'persona' : 'personas'}` : '';
+  $('#list').innerHTML = st.ps.map(p => `<li class="tag"><b>${esc(p.name)}</b><small>${esc(showPhone(p.phone))}</small>${locked ? '' : `<button class="x" type="button" data-del="${esc(p.id)}" aria-label="Quitar a ${esc(p.name)}">×</button>`}</li>`).join('') || '<li class="empty">Todavía no hay nadie. Agrega al menos 3 personas.</li>';
+  $('#sample').hidden = !st.sample || locked;
+  $('#lock').hidden = !locked;
+  $('#addf').querySelectorAll('input,button').forEach(e => e.disabled = locked);
+  const nm = id => (byId(id) || {}).name;
+  st.rules = st.rules.filter(r => nm(r.a) && nm(r.b));
+  const opts = st.ps.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('#ra').innerHTML = opts; $('#rb').innerHTML = opts;
+  if (st.ps[1]) $('#rb').value = st.ps[1].id;
+  ['#ra', '#rb', '#rboth', '#radd'].forEach(s => $(s).disabled = locked);
+  $('#rc').textContent = st.rules.length ? `(${st.rules.length})` : '';
+  $('#rlist').innerHTML = st.rules.map((r, i) => `<li>${r.both ? `${esc(nm(r.a))} y ${esc(nm(r.b))} no se pueden tocar` : `${esc(nm(r.a))} no puede sacar a ${esc(nm(r.b))}`}${locked ? '' : `<button class="x" type="button" data-rdel="${i}" aria-label="Quitar regla">×</button>`}</li>`).join('');
+  for (const k of ['name', 'budget', 'date', 'note']) { const el = $('#e-' + k); if (document.activeElement !== el) el.value = st.ev[k] || ''; }
+  if (document.activeElement !== $('#cc')) $('#cc').value = st.cc || '';
+  if (document.activeElement !== $('#url')) $('#url').value = st.url || '';
+  const hasBase = !!base();
+  $('#m-link').disabled = !hasBase;
+  $('#nobase').hidden = hasBase;
+  $('#m-' + (st.mode === 'link' && hasBase ? 'link' : 'text')).checked = true;
+  $('#draw').textContent = locked ? 'Sorteo hecho' : 'Hacer el sorteo';
+  $('#draw').disabled = locked;
+  renderRes(); save();
+}
+
+function renderRes() {
+  const d = st.draw; $('#res').hidden = !d; if (!d) return;
+  const n = st.ps.length, sent = st.ps.filter(p => d.sent[p.id]).length;
+  $('#prog').textContent = `${sent} de ${n} enviados`;
+  $('#bar').style.width = (n ? sent / n * 100 : 0) + '%';
+  $('#send').innerHTML = st.ps.map(p => {
+    const ph = digits(p.phone), t = msg(p, byId(d.map[p.id]));
+    const href = 'https://api.whatsapp.com/send?' + (ph ? 'phone=' + ph + '&' : '') + 'text=' + encodeURIComponent(t);
+    return `<li class="row${d.sent[p.id] ? ' done' : ''}"><div><b>${esc(p.name)}</b><small>${esc(showPhone(p.phone))}</small></div><span class="st">${d.sent[p.id] ? 'Enviado' : 'Pendiente'}</span><div class="acts"><a class="btn wa" href="${esc(href)}" target="_blank" rel="noopener" data-sent="${esc(p.id)}">Enviar por WhatsApp</a><button class="ghost" type="button" data-copy="${esc(p.id)}">Copiar</button></div></li>`;
+  }).join('');
+  $('#spoil').hidden = !spoil;
+  $('#spoil').innerHTML = spoil ? st.ps.map(p => `<li><b>${esc(p.name)}</b> le regala a <b>${esc(byId(d.map[p.id]).name)}</b></li>`).join('') : '';
+  $('#show').textContent = spoil ? 'Ocultar resultados' : armed === 'show' ? '¿Seguro? Vas a ver todos los nombres' : 'Ver quién le tocó a quién';
+  $('#redo').textContent = armed === 'redo' ? '¿Seguro? Se borra este sorteo' : 'Nuevo sorteo';
+}
+const arm = k => { armed = k; clearTimeout(armT); armT = setTimeout(() => { armed = ''; renderRes(); }, 4000); renderRes(); };
+
+$('#addf').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#pn').value.replace(/[\u0000-\u001f\u007f]/g, '').trim().replace(/\s+/g, ' ').slice(0, 60); if (!name) return;
+  const raw = $('#pt').value.trim(), nd = raw.replace(/\D/g, '').length;
+  if (raw && (nd < 10 || nd > 15)) { $('#err').textContent = `El número de ${name} parece incompleto. Escribe los 10 dígitos (ej. 809-555-1234) o déjalo vacío.`; $('#pt').focus(); return; }
+  if (st.sample) { st.ps = []; st.rules = []; st.sample = false; }
+  st.ps.push({id: uid(), name, phone: raw});
+  $('#pn').value = ''; $('#pt').value = ''; $('#err').textContent = '';
+  render(); $('#pn').focus();
+});
+$('#clr').addEventListener('click', () => { st.ps = []; st.rules = []; st.sample = false; render(); $('#pn').focus(); });
+$('#list').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; st.ps = st.ps.filter(p => p.id !== b.dataset.del); st.sample = false; render(); });
+$('#radd').addEventListener('click', () => {
+  const a = $('#ra').value, b = $('#rb').value;
+  if (!a || !b || a === b) { $('#err').textContent = 'Elige dos personas distintas para la regla.'; return; }
+  if (!st.rules.some(r => r.a === a && r.b === b)) st.rules.push({a, b, both: $('#rboth').checked});
+  $('#err').textContent = ''; render();
+});
+$('#rlist').addEventListener('click', e => { const b = e.target.closest('[data-rdel]'); if (!b) return; st.rules.splice(+b.dataset.rdel, 1); render(); });
+for (const k of ['name', 'budget', 'date', 'note']) $('#e-' + k).addEventListener('input', e => { st.ev[k] = e.target.value; renderRes(); save(); });
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { st.mode = r.value; renderRes(); save(); }));
+$('#cc').addEventListener('input', e => { st.cc = e.target.value.replace(/\D/g, ''); render(); });
+$('#url').addEventListener('change', e => { st.url = e.target.value.trim(); if (st.url) st.mode = 'link'; render(); });
+$('#draw').addEventListener('click', () => {
+  const err = $('#err'); err.textContent = '';
+  if (st.ps.length < 3) { err.textContent = 'Hacen falta al menos 3 personas para el sorteo.'; return; }
+  const seen = {}, dup = st.ps.find(p => { const k = p.name.toLowerCase(); if (seen[k]) return true; seen[k] = 1; return false; });
+  if (dup) { err.textContent = `Hay dos personas llamadas "${dup.name}". Agrega un apellido para distinguirlas.`; return; }
+  const map = sortear(st.ps, st.rules);
+  if (!map) { err.textContent = 'Con estas reglas no hay forma de repartir a todos. Quita alguna regla e intenta otra vez.'; return; }
+  st.draw = {map, sent: {}, at: Date.now()}; st.sample = false; spoil = false;
+  render(); $('#res').scrollIntoView({behavior: 'smooth', block: 'start'});
+});
+$('#send').addEventListener('click', e => {
+  const a = e.target.closest('[data-sent]');
+  if (a) { st.draw.sent[a.dataset.sent] = true; save(); setTimeout(renderRes, 400); return; }
+  const c = e.target.closest('[data-copy]'); if (!c) return;
+  const p = byId(c.dataset.copy), t = msg(p, byId(st.draw.map[p.id]));
+  const done = ok => { c.textContent = ok ? 'Copiado' : 'No se pudo copiar'; setTimeout(() => { c.textContent = 'Copiar'; }, 1800); };
+  try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch (er) { done(false); }
+});
+$('#show').addEventListener('click', () => { if (spoil) { spoil = false; armed = ''; renderRes(); } else if (armed === 'show') { spoil = true; armed = ''; renderRes(); } else arm('show'); });
+$('#redo').addEventListener('click', () => { if (armed !== 'redo') return arm('redo'); armed = ''; st.draw = null; spoil = false; render(); $('#draw').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+
+function openEnv() { $('#env').classList.add('open'); $('#openb').hidden = true; $('#secret').hidden = false; }
+$('#seal').addEventListener('click', openEnv);
+$('#openb').addEventListener('click', openEnv);
+$('#own').addEventListener('click', e => { e.preventDefault(); try { history.replaceState(null, '', location.pathname + location.search); } catch (er) { location.hash = ''; } route(); window.scrollTo(0, 0); });
+
+function route() {
+  const h = location.hash.slice(1), rev = h.startsWith('ang-');
+  $('#hd').hidden = rev; $('#org').hidden = rev; $('#rev').hidden = !rev;
+  document.title = rev ? 'Tu papelito del angelito' : 'Angelito por WhatsApp';
+  if (!rev) return;
+  const v = dec(h);
+  $('#rvok').hidden = !v; $('#rverr').hidden = !!v;
+  $('#env').classList.remove('open'); $('#openb').hidden = false; $('#secret').hidden = true;
+  if (!v) return;
+  const [g, r, e, b, d] = v;
+  $('#rvhi').textContent = `Hola, ${g}`;
+  $('#rvt').textContent = e ? `Tu papelito del ${e}` : 'Tu papelito del angelito';
+  $('#rvname').textContent = r;
+  const info = [['Presupuesto', b], ['Intercambio', fmtDate(d)]].filter(x => x[1]);
+  $('#info').innerHTML = info.map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join('');
+}
+window.addEventListener('hashchange', route);
+
+function start(data) { st = load(data); render(); route(); }
+const H = window.claude && window.claude.hot;
+if (H && H.snapshot) H.snapshot(() => st);
+if (H && H.ready) H.ready(start); else start(H && H.data || {});
+}
+</script>
+</body>
+</html>
